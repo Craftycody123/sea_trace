@@ -1,6 +1,7 @@
 const API_URL =
   import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
+
 /* =========================================================
    Generic API request helper
    ========================================================= */
@@ -22,7 +23,8 @@ async function request(path, options = {}) {
     headers,
   });
 
-  const contentType = response.headers.get("content-type") || "";
+  const contentType =
+    response.headers.get("content-type") || "";
 
   const data = contentType.includes("application/json")
     ? await response.json()
@@ -42,12 +44,14 @@ async function request(path, options = {}) {
   return data;
 }
 
+
 /* =========================================================
    HTTP helpers
    ========================================================= */
 
 export const api = {
-  get: (path) => request(path),
+  get: (path) =>
+    request(path),
 
   post: (path, body = {}) =>
     request(path, {
@@ -73,11 +77,13 @@ export const api = {
     }),
 };
 
+
 /* =========================================================
    API endpoints
    ========================================================= */
 
 export const endpoints = {
+
   /* -------------------------------------------------------
      Authentication
      ------------------------------------------------------- */
@@ -88,135 +94,62 @@ export const endpoints = {
     me: "/api/auth/me",
   },
 
+
   /* -------------------------------------------------------
-     Batches / Catch
+     Batches
+     
+     IMPORTANT:
+     Keep this as a STRING because existing pages use:
+     
+       api.get(endpoints.batches)
      ------------------------------------------------------- */
 
-  batches: {
-    base: "/api/batches",
+  batches: "/api/batches",
 
-    list: "/api/batches",
-
-    get: (batchId) =>
-      `/api/batches/${batchId}`,
-
-    create: "/api/batches",
-
-    update: (batchId) =>
-      `/api/batches/${batchId}`,
-
-    delete: (batchId) =>
-      `/api/batches/${batchId}`,
-  },
 
   /* -------------------------------------------------------
      Processing
      ------------------------------------------------------- */
 
-  processing: {
-    base: "/api/processing",
+  processing: "/api/processing",
 
-    list: "/api/processing",
-
-    get: (processingId) =>
-      `/api/processing/${processingId}`,
-
-    create: "/api/processing",
-
-    update: (processingId) =>
-      `/api/processing/${processingId}`,
-
-    delete: (processingId) =>
-      `/api/processing/${processingId}`,
-  },
 
   /* -------------------------------------------------------
      Storage
      ------------------------------------------------------- */
 
-  storage: {
-    base: "/api/storage",
+  storage: "/api/storage",
 
-    list: "/api/storage",
-
-    get: (storageId) =>
-      `/api/storage/${storageId}`,
-
-    create: "/api/storage",
-
-    update: (storageId) =>
-      `/api/storage/${storageId}`,
-
-    delete: (storageId) =>
-      `/api/storage/${storageId}`,
-  },
 
   /* -------------------------------------------------------
      Inspections
      ------------------------------------------------------- */
 
-  inspections: {
-    base: "/api/inspections",
+  inspections: "/api/inspections",
 
-    list: "/api/inspections",
-
-    get: (inspectionId) =>
-      `/api/inspections/${inspectionId}`,
-
-    create: "/api/inspections",
-
-    update: (inspectionId) =>
-      `/api/inspections/${inspectionId}`,
-
-    delete: (inspectionId) =>
-      `/api/inspections/${inspectionId}`,
-  },
 
   /* -------------------------------------------------------
      Shipments
      ------------------------------------------------------- */
 
-  shipments: {
-    base: "/api/shipments",
+  shipments: "/api/shipments",
 
-    list: "/api/shipments",
-
-    get: (shipmentId) =>
-      `/api/shipments/${shipmentId}`,
-
-    create: "/api/shipments",
-
-    update: (shipmentId) =>
-      `/api/shipments/${shipmentId}`,
-
-    delete: (shipmentId) =>
-      `/api/shipments/${shipmentId}`,
-
-    linkBatch: (shipmentId, batchId) =>
-      `/api/shipments/${shipmentId}/batches/${batchId}`,
-  },
 
   /* -------------------------------------------------------
-     QR / Seafood Passport
+     QR Passport
      ------------------------------------------------------- */
 
-  qr: {
-    base: "/api/qr",
+  qr: "/api/qr",
 
-    generate: (batchId) =>
-      `/api/qr/${batchId}`,
-
-    verify: (token) =>
-      `/api/qr/verify/${token}`,
-  },
 
   /* -------------------------------------------------------
      Compliance Readiness AI
+     
+     This one is intentionally an object because the
+     Compliance page needs a batch-specific URL.
      ------------------------------------------------------- */
 
   compliance: {
-    base: "/api/compliance",
-
     check: (batchId) =>
       `/api/compliance/${batchId}`,
 
@@ -224,68 +157,55 @@ export const endpoints = {
       `/api/compliance/${batchId}/ai-analysis`,
   },
 
+
   /* -------------------------------------------------------
      Provenance
      ------------------------------------------------------- */
 
-  provenance: {
-    base: "/api/provenance",
+  provenance: "/api/provenance",
 
-    get: (batchId) =>
-      `/api/provenance/${batchId}`,
-
-    query: "/api/provenance/query",
-  },
 
   /* -------------------------------------------------------
-     Audit Trail
+     Audit
      ------------------------------------------------------- */
 
-  audit: {
-    base: "/api/audit",
+  audit: "/api/audit",
 
-    list: "/api/audit",
 
-    get: (auditId) =>
-      `/api/audit/${auditId}`,
+  /* -------------------------------------------------------
+     Audit Security Demo
+     ------------------------------------------------------- */
 
-    verify: "/api/audit/verify",
+  auditDemo: {
+    status: "/api/audit/demo/status",
 
-    /* Demo / security verification endpoints */
-    demo: {
-      status: "/api/audit/demo/status",
+    setup: "/api/audit/demo/setup",
 
-      setup: "/api/audit/demo/setup",
+    verify: "/api/audit/demo/verify",
 
-      verify: "/api/audit/demo/verify",
+    tamper: (sequence) =>
+      `/api/audit/demo/tamper/${sequence}`,
 
-      tamper: (sequence) =>
-        `/api/audit/demo/tamper/${sequence}`,
+    delete: (sequence) =>
+      `/api/audit/demo/delete/${sequence}`,
 
-      delete: (sequence) =>
-        `/api/audit/demo/delete/${sequence}`,
+    insert: (sequence) =>
+      `/api/audit/demo/insert/${sequence}`,
 
-      insert: (sequence) =>
-        `/api/audit/demo/insert/${sequence}`,
+    changeUser: (sequence) =>
+      `/api/audit/demo/change-user/${sequence}`,
 
-      changeUser: (sequence) =>
-        `/api/audit/demo/change-user/${sequence}`,
-
-      restore: "/api/audit/demo/restore",
-    },
+    restore: "/api/audit/demo/restore",
   },
+
 
   /* -------------------------------------------------------
      Reports
      ------------------------------------------------------- */
 
-  reports: {
-    base: "/api/reports",
-
-    get: (batchId) =>
-      `/api/reports/${batchId}`,
-  },
+  reports: "/api/reports",
 };
+
 
 /* =========================================================
    Authentication
@@ -295,12 +215,16 @@ export const endpoints = {
  * Login using FastAPI OAuth2 password flow.
  *
  * FastAPI expects:
+ *
+ * Content-Type:
  * application/x-www-form-urlencoded
  *
  * username=<username>
  * password=<password>
  */
+
 export async function login(username, password) {
+
   const response = await fetch(
     `${API_URL}${endpoints.auth.login}`,
     {
@@ -318,6 +242,7 @@ export async function login(username, password) {
     }
   );
 
+
   const contentType =
     response.headers.get("content-type") || "";
 
@@ -325,7 +250,9 @@ export async function login(username, password) {
     ? await response.json()
     : await response.text();
 
+
   if (!response.ok) {
+
     const message =
       typeof data === "object" && data?.detail
         ? typeof data.detail === "string"
@@ -336,45 +263,61 @@ export async function login(username, password) {
     throw new Error(message);
   }
 
+
   /*
-   * Store the JWT automatically so all subsequent
-   * api.get/api.post/etc. requests are authenticated.
+   * Save JWT automatically.
    */
+
   if (data?.access_token) {
+
     localStorage.setItem(
       "seatrace_token",
       data.access_token
     );
   }
 
+
   return data;
 }
+
 
 /* =========================================================
    Logout
    ========================================================= */
 
 export function logout() {
-  localStorage.removeItem("seatrace_token");
+
+  localStorage.removeItem(
+    "seatrace_token"
+  );
 }
 
+
 /* =========================================================
-   Get stored authentication token
+   Get authentication token
    ========================================================= */
 
 export function getToken() {
-  return localStorage.getItem("seatrace_token");
+
+  return localStorage.getItem(
+    "seatrace_token"
+  );
 }
 
+
 /* =========================================================
-   Check whether the user is logged in
+   Authentication state
    ========================================================= */
 
 export function isAuthenticated() {
+
   return Boolean(
-    localStorage.getItem("seatrace_token")
+    localStorage.getItem(
+      "seatrace_token"
+    )
   );
 }
+
 
 /* =========================================================
    Export API URL
